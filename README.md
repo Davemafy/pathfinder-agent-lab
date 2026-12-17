@@ -1,19 +1,20 @@
 # Pathfinder Agent Lab
 
-A lean autonomous problem-solving agent. The first target is a deterministic local world where Pathfinder must reach a goal, use observations, recover from failed actions, and prove completion.
+A lean autonomous problem-solving agent. v0.1 focuses on one measurable capability: navigate an observable environment, respond to failed actions, and verify goal completion.
 
 ## v0.1 scope
 
-- One agent loop: observe → decide → act → verify → repeat.
-- One model provider initially: Dahl, behind a replaceable OpenAI-compatible adapter.
-- A small deterministic grid environment with obstacles.
-- Strict tool allowlist and bounded execution.
-- Traceable decisions, actions and observations.
-- Programmatic goal verification.
+- One bounded agent loop: observe → decide → act → verify.
+- Dahl chat-completions adapter, with model ID configured by environment.
+- Deterministic local grid world.
+- Small allowlisted tool surface: observe and move.
+- Hard action budget and traceable tool results.
+- Programmatic completion predicate.
+- Tests for environment rules and recovery after a blocked action.
 
-No browser automation, multi-agent orchestration, vector database, dashboard, or autonomous code modification in v0.1.
+Out of scope: browser automation, multi-agent orchestration, vector databases, dashboards, arbitrary shell execution, autonomous code modification.
 
-## Run locally
+## Setup
 
 ```bash
 python -m venv .venv
@@ -22,23 +23,19 @@ pip install -e ".[dev]"
 cp .env.example .env
 # Set DAHL_API_KEY and DAHL_MODEL in .env
 python -m pathfinder
-pytest
+pytest -q
 ```
 
-The Dahl endpoint is configurable with `DAHL_BASE_URL`. Never commit `.env` or API keys.
+Dahl base URL: `https://inference.dahl.global/v1`. Use a currently listed model ID. Never commit `.env` or API keys.
 
-## First acceptance scenario
+## Acceptance scenario
 
-Pathfinder starts at a known grid coordinate, receives a destination and a map-observation tool, and must reach the destination despite obstacles. The environment rejects invalid moves. Completion is determined from environment state, never from the model's claim.
+Pathfinder starts at a known grid coordinate and must reach a destination through obstacles. The environment rejects invalid moves. The agent must observe the rejection, revise its route, and reach the goal. Completion is checked against actual environment state, never the model's claim.
 
-## Safety boundaries
+## Safety
 
-- Only registered tools can execute.
-- Each run has a hard step limit.
-- The initial environment is local and deterministic.
-- No arbitrary shell execution or external account access.
-- Every action and observation is recorded.
+Only registered tools execute. Each run has a hard action budget. The first environment is local and deterministic. No arbitrary shell or external account access.
 
 ## Status
 
-Initial implementation. No benchmark performance is claimed until tests and repeatable runs have been executed.
+Initial implementation scaffold. Environment and recovery tests pass in the development workspace. Live Dahl inference and end-to-end model-driven runs are not yet verified.
