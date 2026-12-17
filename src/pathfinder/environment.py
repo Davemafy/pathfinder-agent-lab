@@ -12,6 +12,10 @@ class GridWorld:
             raise ValueError("Grid must be non-empty and rectangular")
         if self.position is None:
             self.position = self.start
+        for point in (self.start, self.goal):
+            r, c = point
+            if not (0 <= r < len(self.rows) and 0 <= c < len(self.rows[0])) or self.rows[r][c] == "#":
+                raise ValueError(f"Invalid grid point: {point}")
 
     def observe(self) -> dict:
         return {"map": list(self.rows), "position": list(self.position), "goal": list(self.goal)}
