@@ -1,129 +1,44 @@
 # Pathfinder Agent Lab
 
-A controlled research lab for testing how autonomous agents select actions, generate alternatives, recover from failure, and improve task outcomes.
+A lean autonomous problem-solving agent. The first target is a deterministic local world where Pathfinder must reach a goal, use observations, recover from failed actions, and prove completion.
 
-## Research question
+## v0.1 scope
 
-Does adaptive planning with explicit alternative generation and recovery outperform:
-1. a fixed workflow;
-2. adaptive tool selection without lookahead;
-3. adaptive planning with lookahead, evaluation, and recovery?
+- One agent loop: observe → decide → act → verify → repeat.
+- One model provider initially: Dahl, behind a replaceable OpenAI-compatible adapter.
+- A small deterministic grid environment with obstacles.
+- Strict tool allowlist and bounded execution.
+- Traceable decisions, actions and observations.
+- Programmatic goal verification.
 
-The key distinction is measured task performance, not how sophisticated an agent's explanations sound.
+No browser automation, multi-agent orchestration, vector database, dashboard, or autonomous code modification in v0.1.
 
-## Experimental conditions
+## Run locally
 
-| Condition | Policy | Purpose |
-|---|---|---|
-| A — Fixed | Predefined workflow | Baseline |
-| B — Adaptive | Select next action from available tools and observations | Measure value of dynamic tool choice |
-| C — Pathfinder | Generate candidate plans, estimate consequences, select one, verify outcomes, recover when needed | Measure value of lookahead and recovery |
-
-## Initial environment
-
-Use a deterministic, local task world with:
-- a finite set of states and actions;
-- explicit action preconditions and effects;
-- deterministic action costs and failure cases;
-- task goals that can be checked mechanically;
-- a fixed random seed where randomization is introduced.
-
-Initial task families should include navigation, resource constraints, ordering dependencies, and recoverable action failures. No external websites, real accounts, or destructive operations are needed for the first benchmark.
-
-## Metrics
-
-Record per task and per run:
-- success rate;
-- objective completion score;
-- total action/tool calls;
-- wall-clock duration;
-- simulated cost;
-- recovery success rate;
-- invalid action count;
-- redundant action count;
-- plan length;
-- verification accuracy.
-
-Report aggregate results and per-task breakdowns. Compare conditions on identical task instances and seeds. Include multiple repetitions where stochastic model behavior is involved.
-
-## Design principles
-
-- Separate planning from execution.
-- Keep the environment deterministic for the first benchmark.
-- Log every observation, candidate plan, decision, action, and result.
-- Verify task completion against environment state, not the model's self-report.
-- Preserve failed runs; do not silently discard them.
-- Store model name, prompt/config version, seed, and timestamp with every run.
-- Do not let a condition receive extra tools or privileged information.
-- Treat generated alternatives as hypotheses until tested.
-
-## Proposed architecture
-
-```text
-Task specification
-      |
-      v
-Environment / state observer
-      |
-      v
-Planner condition (A / B / C)
-      |
-      +----> Candidate plans (C only)
-      |             |
-      |             v
-      |        Consequence estimator
-      |             |
-      |             v
-      +--------> Action selector
-                    |
-                    v
-               Executor
-                    |
-                    v
-              State verifier
-                    |
-          success / failure / recovery
-                    |
-                    v
-              Trace + metrics
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+cp .env.example .env
+# Set DAHL_API_KEY and DAHL_MODEL in .env
+python -m pathfinder
+pytest
 ```
 
-## Repository layout
+The Dahl endpoint is configurable with `DAHL_BASE_URL`. Never commit `.env` or API keys.
 
-```text
-pathfinder-agent-lab/
-  README.md
-  pyproject.toml
-  configs/
-  docs/
-    EXPERIMENT_PROTOCOL.md
-  src/pathfinder/
-    __init__.py
-    core/
-    environments/
-    planners/
-    evaluation/
-  tests/
-  runs/
-  scripts/
-```
+## First acceptance scenario
 
-## Initial implementation milestones
+Pathfinder starts at a known grid coordinate, receives a destination and a map-observation tool, and must reach the destination despite obstacles. The environment rejects invalid moves. Completion is determined from environment state, never from the model's claim.
 
-1. Implement typed state, action, task, and result models.
-2. Build a deterministic environment and task fixtures.
-3. Implement the fixed and adaptive baselines.
-4. Implement candidate-plan generation and consequence scoring.
-5. Add execution traces, verification, and recovery.
-6. Run matched benchmark trials and export JSONL/CSV.
-7. Analyze results and document limitations.
+## Safety boundaries
 
-## What counts as evidence?
-
-Pathfinder demonstrates an improvement only when it produces better measured outcomes on held-out or previously unseen task instances under matched budgets. A planner that merely produces more candidate plans has not demonstrated better reasoning.
+- Only registered tools can execute.
+- Each run has a hard step limit.
+- The initial environment is local and deterministic.
+- No arbitrary shell execution or external account access.
+- Every action and observation is recorded.
 
 ## Status
 
-**Stage:** Research specification and environment design.
-
-No benchmark results are claimed yet.
+Initial implementation. No benchmark performance is claimed until tests and repeatable runs have been executed.
