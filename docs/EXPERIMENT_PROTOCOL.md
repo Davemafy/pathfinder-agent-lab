@@ -1,47 +1,39 @@
-# Experiment Protocol — Pathfinder v0.1
+# Pathfinder v0.1 — Acceptance Protocol
 
-## Hypothesis
+## Objective
 
-H1: Candidate-plan evaluation plus explicit recovery (Condition C) improves task success and/or reduces total execution cost compared with fixed execution (A) and adaptive tool selection alone (B).
+Prove one narrow capability: an agent can navigate an observable deterministic environment, respond to failed actions, and verify that it reached a specified goal.
 
-H2: The benefit of Condition C is greatest on tasks with misleading local actions, resource constraints, or recoverable failures.
+## Environment
 
-H3: Lookahead may increase planning overhead; therefore report total cost and wall-clock time, not success rate alone.
+A finite grid with walls, traversable cells, start and goal coordinates, an observation action, and movement actions with explicit preconditions and deterministic responses.
 
-## Variables
+The agent must inspect the map rather than receive hidden state in its prompt.
 
-- Independent variable: planner condition (A, B, C).
-- Dependent variables: success, objective score, action count, invalid actions, recovery success, simulated cost, and elapsed time.
-- Controlled variables: task instance, available action set, initial state, action costs, environment rules, execution budget, model/configuration where applicable.
+## Required behaviour
 
-## Fair comparison
+1. Read the task and success predicate.
+2. Inspect the environment.
+3. Choose a permitted action.
+4. Execute through the tool registry.
+5. Observe the resulting state.
+6. Detect invalid moves or lack of progress.
+7. Change strategy when necessary.
+8. Stop only when the environment's goal predicate is true or the step budget is exhausted.
 
-Run each condition against the same task instances. Use the same action interface and observation schema. Enforce a shared action budget and record planning calls separately from environment actions. If a model is used, record exact model/version and prompt hash. Do not compare unlike model configurations as if planner architecture were the only changed variable.
+## Acceptance criteria
 
-## Candidate plan evaluation
+- A valid route is completed.
+- An invalid action does not cause an infinite retry loop.
+- The agent does not claim success before the goal predicate is true.
+- Step limits are enforced.
+- Every model request, tool call, observation and final verification is traceable.
+- Tests cover invalid actions, blocked movement, termination and recovery.
 
-For Condition C:
-1. Generate a bounded set of candidate action sequences.
-2. Reject plans that violate known preconditions.
-3. Estimate outcomes using a deterministic transition simulator.
-4. Score goal progress, cost, risk of dead-end, and remaining resources.
-5. Execute only the selected next action or short horizon.
-6. Observe actual state and compare with predicted state.
-7. Replan after mismatch or failure.
+## Measurements
 
-Keep the candidate count and simulation budget bounded and logged.
+Record success, steps, invalid actions, model calls, elapsed time and recovery count. Preserve failed runs.
 
-## Verification
+## Limits
 
-Success is determined by a programmatic goal predicate over the final environment state. The agent's verbal claim is not evidence. Every run should retain initial state, action trace, final state, outcome, and metrics.
-
-## Analysis
-
-Report:
-- per-condition totals and confidence intervals where sample size supports them;
-- paired comparisons on identical task instances;
-- performance by task family;
-- overhead introduced by lookahead;
-- failure analysis, including cases where additional planning made performance worse.
-
-Do not claim general intelligence or discovery from a small synthetic benchmark. State the tested environment and limitations precisely.
+This benchmark demonstrates only bounded navigation and recovery. It does not establish general intelligence or broad transfer. Expand task families only after this scenario works reliably.
